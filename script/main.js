@@ -1,3 +1,116 @@
+// Playful messages when hovering over "No" button
+const playfulMessages = [
+  "Are you sure? 🥺",
+  "Really? Think again! 💭",
+  "The Yes button is looking lonely... 😢",
+  "Come on, you know you want to! 😊",
+  "Pretty please? 🙏",
+  "Just click Yes already! 😄",
+  "No? Let me ask again... 🔄",
+  "I won't give up! 💪",
+  "You're making this hard! 😅",
+  "One more chance? ❤️"
+];
+
+let noClickCount = 0;
+let yesButtonSize = 1.3;
+
+// Handle the Valentine modal
+const handleValentineModal = () => {
+  const modal = document.getElementById('valentineModal');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const noMessage = document.getElementById('noMessage');
+
+  // When YES is clicked - show celebration
+  yesBtn.addEventListener('click', () => {
+    // Celebration effect
+    yesBtn.innerHTML = "YAY! 🎉💕";
+    yesBtn.style.transform = "scale(1.5)";
+
+    // Hide the NO button
+    noBtn.style.display = 'none';
+
+    // Show celebration message
+    noMessage.innerHTML = "I knew you'd say yes! ❤️😊<br>Happy Valentine's Day! 💕";
+    noMessage.style.fontSize = "1.5rem";
+    noMessage.style.color = "#ff1493";
+
+    // Update the question
+    document.querySelector('.valentine-question').innerHTML = "You said YES! 🥰";
+  });
+
+  // Make NO button run away on hover
+  noBtn.addEventListener('mouseenter', () => {
+    noClickCount++;
+
+    // Show playful message
+    const messageIndex = Math.min(noClickCount - 1, playfulMessages.length - 1);
+    noMessage.textContent = playfulMessages[messageIndex];
+
+    // Make YES button bigger each time
+    yesButtonSize += 0.15;
+    yesBtn.style.fontSize = `${yesButtonSize}rem`;
+
+    // Make NO button smaller
+    const noBtnSize = Math.max(0.7, 1 - (noClickCount * 0.1));
+    noBtn.style.fontSize = `${noBtnSize}rem`;
+
+    // Move NO button to random position
+    const container = document.querySelector('.button-container');
+    const containerRect = container.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = containerRect.width - btnRect.width - 40;
+    const maxY = containerRect.height - btnRect.height;
+
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    noBtn.style.left = `${randomX}px`;
+    noBtn.style.top = `${randomY}px`;
+
+    // After 10 attempts, make NO button disappear
+    if (noClickCount >= 10) {
+      noBtn.style.display = 'none';
+      noMessage.textContent = "Fine! There's only one option now! 😏";
+    }
+  });
+
+  // On mobile - use click instead of hover
+  noBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    noClickCount++;
+
+    const messageIndex = Math.min(noClickCount - 1, playfulMessages.length - 1);
+    noMessage.textContent = playfulMessages[messageIndex];
+
+    yesButtonSize += 0.15;
+    yesBtn.style.fontSize = `${yesButtonSize}rem`;
+
+    const noBtnSize = Math.max(0.7, 1 - (noClickCount * 0.1));
+    noBtn.style.fontSize = `${noBtnSize}rem`;
+
+    const container = document.querySelector('.button-container');
+    const containerRect = container.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = containerRect.width - btnRect.width - 40;
+    const maxY = containerRect.height - btnRect.height;
+
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    noBtn.style.left = `${randomX}px`;
+    noBtn.style.top = `${randomY}px`;
+
+    if (noClickCount >= 10) {
+      noBtn.style.display = 'none';
+      noMessage.textContent = "Fine! There's only one option now! 😏";
+    }
+  });
+};
+
 // Animation Timeline
 const animationTimeline = () => {
   // Spit chars that needs to be animated individually
@@ -263,7 +376,12 @@ const animationTimeline = () => {
         rotation: 90,
       },
       "+=1"
-    );
+    )
+    .call(() => {
+      // Show the Valentine modal at the end
+      const modal = document.getElementById('valentineModal');
+      modal.style.display = 'flex';
+    });
 
   // tl.seek("currentStep");
   // tl.timeScale(2);
@@ -302,4 +420,8 @@ const resolveFetch = () => {
   });
 };
 
+// Start the animation immediately on page load
 resolveFetch().then(animationTimeline());
+
+// Initialize the valentine modal handlers (but don't show it yet)
+handleValentineModal();
